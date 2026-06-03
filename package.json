@@ -1,0 +1,16 @@
+{
+  "name": "espantalho-iot",
+  "version": "1.0.0",
+  "description": "Painel em tempo real para o projeto Espantalho IoT com ESP32.",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node --check server.js && node --check public/app.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

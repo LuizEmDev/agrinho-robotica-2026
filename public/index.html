@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#061009">
+    <title>Espantalho IoT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="monitor-shell">
+      <header class="monitor-header">
+        <div class="brand-lockup">
+          <span>Central de monitoramento</span>
+          <strong>Espantalho IoT</strong>
+          <small>Telemetria agricola em tempo real</small>
+        </div>
+
+        <div class="system-readout">
+          <div class="connection-chip" aria-live="polite">
+            <span id="connectionDot" class="connection-dot"></span>
+            <span id="connectionText">Conectando telemetria</span>
+          </div>
+          <div>
+            <span>Ultima atualizacao</span>
+            <strong id="lastUpdate">Nenhuma leitura recebida</strong>
+          </div>
+          <div>
+            <span>ESP32 conectado</span>
+            <strong id="deviceValue">Dispositivo --</strong>
+          </div>
+        </div>
+      </header>
+
+      <main class="command-grid">
+        <section class="scarecrow-panel">
+          <img src="/assets/espantalho-monitor.png" alt="Espantalho inteligente no campo com sensores IoT">
+          <div class="scarecrow-overlay">
+            <div class="status-pill">
+              <span>Sistema</span>
+              <strong id="statusLabel">Aguardando dados</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="metrics-strip" aria-label="Leituras principais">
+          <article class="sensor-card soil-marker">
+            <div class="sensor-icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64" focusable="false">
+                <path d="M32 7C22 20 14 31 14 42c0 10 8 17 18 17s18-7 18-17C50 31 42 20 32 7Z"></path>
+                <path d="M24 42c0 5 4 9 9 9"></path>
+              </svg>
+            </div>
+            <div>
+              <span>Umidade do solo</span>
+              <strong id="soilPercent">--%</strong>
+              <em id="soilRaw">ADC --</em>
+              <small>Estado do solo</small>
+            </div>
+            <div class="soil-track"><i id="soilMeter"></i></div>
+          </article>
+
+          <article class="sensor-card rain-marker">
+            <div class="sensor-icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64" focusable="false">
+                <path d="M19 35h29a10 10 0 0 0 1-20 15 15 0 0 0-28-3 12 12 0 0 0-2 23Z"></path>
+                <path d="M21 45l-3 7M34 45l-3 7M47 45l-3 7"></path>
+              </svg>
+            </div>
+            <div>
+              <span>Chuva acumulada</span>
+              <strong id="rainPercent">--%</strong>
+              <em id="rainRaw">ADC --</em>
+              <small id="rainState">Sem leitura</small>
+            </div>
+          </article>
+
+          <article class="sensor-card motion-marker">
+            <div class="sensor-icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64" focusable="false">
+                <path d="M34 13a6 6 0 1 0-12 0 6 6 0 0 0 12 0Z"></path>
+                <path d="M28 23l-8 12h12l-8 17"></path>
+                <path d="M34 28l12 7M20 35l-7 9"></path>
+              </svg>
+            </div>
+            <div>
+              <span>Movimento / proximidade</span>
+              <strong id="motionValue">--</strong>
+              <em id="pirState">Aguardando aquecimento</em>
+              <small id="alarmValue">--</small>
+            </div>
+          </article>
+
+          <article class="sensor-card distance-marker">
+            <div class="sensor-icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64" focusable="false">
+                <path d="M12 32h16"></path>
+                <path d="M33 22c5 5 5 15 0 20"></path>
+                <path d="M43 15c9 9 9 25 0 34"></path>
+                <path d="M52 9c13 13 13 33 0 46"></path>
+              </svg>
+            </div>
+            <div>
+              <span>Distancia ultrassonica</span>
+              <strong id="distanceValue">-- cm</strong>
+              <em id="objectState">Aguardando sensor</em>
+              <small id="rssiValue">-- dBm</small>
+            </div>
+          </article>
+        </section>
+
+        <section class="network-panel panel-frame" aria-label="Painel visual dos sensores">
+          <div class="panel-heading">
+            <span>Painel de sensores</span>
+            <strong id="uptimeValue">Ligado ha --</strong>
+          </div>
+
+          <div class="sensor-network">
+            <div class="network-column">
+              <div class="network-node rain-node">
+                <span>Sensor de chuva</span>
+                <strong>Chuva</strong>
+              </div>
+              <div class="network-node soil-node">
+                <span>Umidade do solo</span>
+                <strong>Solo</strong>
+              </div>
+              <div class="network-node motion-node">
+                <span>Sensor de movimento</span>
+                <strong>Movimento</strong>
+              </div>
+            </div>
+
+            <div class="network-core" aria-hidden="true">
+              <div class="core-ring"></div>
+              <div class="core-plant">
+                <svg viewBox="0 0 96 96" focusable="false">
+                  <path d="M48 76V44"></path>
+                  <path d="M48 45C39 29 25 24 15 27c2 12 11 21 26 22"></path>
+                  <path d="M49 45c9-16 23-21 33-18-2 12-11 21-26 22"></path>
+                  <path d="M48 75c-12-6-22-15-28-27"></path>
+                  <path d="M48 75c12-6 22-15 28-27"></path>
+                </svg>
+              </div>
+            </div>
+
+            <div class="network-column">
+              <div class="network-node distance-node">
+                <span>Ultrassonico</span>
+                <strong>Distancia</strong>
+              </div>
+              <div class="network-node alarm-node">
+                <span>Alerta sonoro</span>
+                <strong>Buzzer</strong>
+              </div>
+              <div class="network-node wifi-node">
+                <span>Telemetria</span>
+                <strong>Wi-Fi</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="history-panel panel-frame">
+          <div class="panel-heading">
+            <span>Historico rapido</span>
+            <strong id="historyCount">0 leituras</strong>
+          </div>
+          <div class="chart-legend">
+            <span class="soil-legend">Solo %</span>
+            <span class="rain-legend">Chuva</span>
+            <span class="motion-legend">Movimento</span>
+          </div>
+          <div id="historyChart" class="history-chart" aria-label="Historico recente de solo, chuva e movimento"></div>
+          <a class="history-link" href="#relatorios">Ver historico completo</a>
+        </section>
+
+        <section class="alerts-panel panel-frame">
+          <div class="panel-heading">
+            <span>Alertas do sistema</span>
+            <strong>Eventos recentes</strong>
+          </div>
+          <div id="alertList" class="alert-list">
+            <article>
+              <span class="alert-dot"></span>
+              <div>
+                <strong>Sistema aguardando dados</strong>
+                <small>Conecte a ESP32 para iniciar a telemetria.</small>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="relatorios" class="reports panel-frame">
+          <div class="reports-head">
+            <div>
+              <span>Relatorios</span>
+              <h2>Dados completos</h2>
+            </div>
+            <div class="download-actions">
+              <a id="csvLink" class="report-button" href="/api/reports.csv">Baixar CSV</a>
+              <a id="pdfLink" class="report-button primary" href="/api/reports.pdf">Baixar PDF</a>
+            </div>
+          </div>
+
+          <form id="reportFilters" class="filters" aria-label="Filtros dos relatorios">
+            <label>
+              Inicio
+              <input id="fromInput" type="datetime-local" name="from">
+            </label>
+            <label>
+              Fim
+              <input id="toInput" type="datetime-local" name="to">
+            </label>
+            <label>
+              Status
+              <select id="statusFilter" name="status">
+                <option value="TODOS">Todos</option>
+                <option value="NORMAL">Normal</option>
+                <option value="CHUVA">Chuva</option>
+                <option value="MOVIMENTO">Movimento</option>
+                <option value="OBJETO">Objeto</option>
+              </select>
+            </label>
+            <button class="report-button" type="submit">Aplicar</button>
+          </form>
+
+          <div class="report-content">
+            <aside class="report-summary">
+              <span id="summaryPeriod">Sem periodo</span>
+              <div class="summary-grid">
+                <article>
+                  <small>Total</small>
+                  <strong id="reportTotal">0</strong>
+                </article>
+                <article>
+                  <small>Media solo</small>
+                  <strong id="avgSoil">--%</strong>
+                </article>
+                <article>
+                  <small>Media chuva</small>
+                  <strong id="avgRain">--%</strong>
+                </article>
+                <article>
+                  <small>Alarmes</small>
+                  <strong id="alarmCount">0</strong>
+                </article>
+              </div>
+
+              <div class="event-list">
+                <p><span>Chuva</span><strong id="rainEvents">0</strong></p>
+                <p><span>Movimento</span><strong id="motionEvents">0</strong></p>
+                <p><span>Objeto perto</span><strong id="objectEvents">0</strong></p>
+                <p><span>Sinal medio</span><strong id="avgRssi">-- dBm</strong></p>
+              </div>
+            </aside>
+
+            <div class="table-area">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Hora</th>
+                    <th>Solo</th>
+                    <th>Chuva</th>
+                    <th>Distancia</th>
+                    <th>PIR</th>
+                    <th>Alarme</th>
+                    <th>RSSI</th>
+                  </tr>
+                </thead>
+                <tbody id="reportTable">
+                  <tr>
+                    <td colspan="7">Aguardando leituras da ESP32</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>
